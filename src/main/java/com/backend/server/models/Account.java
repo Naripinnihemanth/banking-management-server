@@ -12,7 +12,8 @@ public class Account {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "user_id")
     private Users user;
-
+    @Column(name="is_default",nullable = true)
+    private boolean isDefault=false;
     @Column(name = "account_number")
     private String accountNumber;
     private String type;
@@ -86,5 +87,13 @@ public class Account {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public boolean isDefault() {
+        return isDefault;
+    }
+
+    public void setDefault(boolean aDefault) {
+        isDefault = aDefault;
     }
 }

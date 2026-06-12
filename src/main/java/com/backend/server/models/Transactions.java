@@ -15,6 +15,11 @@ public class Transactions {
     @ManyToOne
     @JoinColumn(name = "account")
     private Account account;
+
+    @ManyToOne
+    @JoinColumn(name="involved")
+    private Account involved;
+
     private double amount;
     private String type;
     private Date date;
@@ -23,8 +28,9 @@ public class Transactions {
     public Transactions() {
     }
 
-    public Transactions( Account account, double amount, String type, Date date, String status) {
+    public Transactions( Account account,Account involved , double amount, String type, Date date, String status) {
         this.account = account;
+        this.involved = involved;
         this.amount = amount;
         this.type = type;
         this.date = date;
@@ -83,6 +89,14 @@ public class Transactions {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Account getInvolved() {
+        return involved;
+    }
+
+    public void setInvolved(Account involved) {
+        this.involved = involved;
     }
 
     @Override

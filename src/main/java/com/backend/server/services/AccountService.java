@@ -1,6 +1,7 @@
 package com.backend.server.services;
 
 import com.backend.server.dto.ReceiptDto;
+import com.backend.server.dto.SetDefaultDto;
 import com.backend.server.dto.TransactionMetaDto;
 import com.backend.server.dto.UserAccountDto;
 import com.backend.server.models.Account;
@@ -10,13 +11,11 @@ import com.backend.server.repositories.AccountRepo;
 import com.backend.server.repositories.TransactionRepo;
 import com.backend.server.repositories.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -37,7 +36,21 @@ public class AccountService {
         Users user = userRepo.findByMobile(mobile);
         account.setUser(user);
         account.setAccount_number(generateAccountNumber());
-        return accountRepo.save(account) ;
+        if (!varifyAccount(account.getType(),user)){
+            return accountRepo.save(account) ;
+        }else {
+            throw new RuntimeException("one user cant have multiple "+account.getType()+" accounts.");
+        }
+    }
+
+    private boolean varifyAccount(String type, Users user) {
+        List<Account> accounts = getUserAccounts(user);
+        for (Account account: accounts){
+            if (account.getType().equals(type)){
+                return true;
+            }
+        }
+        return false;
     }
 
     private String generateAccountNumber() {
@@ -76,30 +89,30 @@ public class AccountService {
             Account senderAccount = getAccount(meta.getSenderAccount());
             Transactions transactions = new Transactions();
         if (receiverAccount != null && senderAccount != null) {
-            debit(senderAccount, meta.getAmount());
-            deposit(receiverAccount, meta.getAmount());
+            debit(senderAccount,receiverAccount , meta.getAmount());
             return new ReceiptDto(meta.getReceiverAccount(), meta.getAmount(), new Date(),"RECEIVER","SUCCESS");
         } else {
             throw new UsernameNotFoundException("enter valid account numbers");
         }
     }
     @Transactional
-    public void debit(Account account,double amount){
-        if (account!=null && account.getBalance()>0){
-            account.setBalance(account.getBalance()- amount);
-            accountRepo.save(account);
-            transactionRepo.save(new Transactions(account, amount, "DEBITED", new Date(), "SUCCESS"));
+    public void debit(Account from,Account to ,double amount){
+        if (from!=null && from.getBalance()>0){
+            from.setBalance(from.getBalance()- amount);
+            accountRepo.save(from);
+            transactionRepo.save(new Transactions(from, to, amount, "DEBITED", new Date(), "SUCCESS"));
+            deposit(to, from, amount);
         }else {
-            transactionRepo.save(new Transactions(account, amount, "DEBITED", new Date(), "FAILED"));
-            throw new UsernameNotFoundException("Founds not found !");
+            transactionRepo.save(new Transactions(from, to, amount, "DEBITED", new Date(), "FAILED"));
+            throw new RuntimeException("Founds not found !");
         }
     }
 
     @Transactional
-    public Transactions deposit(Account account,double amount){
-        account.setBalance(account.getBalance()+ amount);
-        accountRepo.save(account);
-        return transactionRepo.save(new Transactions(account, amount, "CREDITED", new Date(), "SUCCESS"));
+    public Transactions deposit(Account to, Account from, double amount) {
+        to.setBalance(to.getBalance() + amount);
+        accountRepo.save(to);
+        return transactionRepo.save(new Transactions(to, from, amount, "CREDITED", new Date(), "SUCCESS"));
     }
     @Transactional
     public ReceiptDto withdraw(ReceiptDto meta){
@@ -131,5 +144,28 @@ public class AccountService {
             else {
                 return ThreadLocalRandom.current().nextInt(1000, 10000);
             }
+    }
+
+    public List<Account> searchAccount(String data) {
+        return accountRepo.searchByAccount(data);
+    }
+
+    public String setDefault(SetDefaultDto data) {
+        try{
+            Account account = getAccount(data.getAccount());
+            List<Account> accountList = getUserAccounts(account.getUser());
+            for (Account acc:accountList){
+                if (acc.isDefault()){
+                    acc.setDefault(false);
+                    accountRepo.save(acc);
+                }
+            }
+            account.setDefault(true);
+            accountRepo.save(account);
+            return data.getAccount().substring(12)+" is default account now ";
+        } catch (Exception e) {
+            throw new RuntimeException("server not responding");
+        }
+
     }
 }

@@ -1,9 +1,6 @@
 package com.backend.server.controllers;
 
-import com.backend.server.dto.ErrorDto;
-import com.backend.server.dto.ReceiptDto;
-import com.backend.server.dto.TransactionMetaDto;
-import com.backend.server.dto.UserAccountDto;
+import com.backend.server.dto.*;
 import com.backend.server.models.Account;
 import com.backend.server.models.Transactions;
 import com.backend.server.models.Users;
@@ -66,16 +63,16 @@ public class AccountController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
-    @PostMapping("/deposit")
-    public ResponseEntity<?> deposit(@RequestBody ReceiptDto meta){
-
-        try {
-            Account receicerAccount = accountService.getAccount(meta.getAccount());
-            return new ResponseEntity<>(accountService.deposit(receicerAccount, meta.getAmount()), HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
-        }
-    }
+//    @PostMapping("/deposit")
+//    public ResponseEntity<?> deposit(@RequestBody ReceiptDto meta){
+//
+//        try {
+//            Account receicerAccount = accountService.getAccount(meta.getAccount());
+//            return new ResponseEntity<>(accountService.deposit(receicerAccount, meta.getAmount()), HttpStatus.OK);
+//        } catch (Exception e) {
+//            return new ResponseEntity<>(e.getMessage(),HttpStatus.BAD_REQUEST);
+//        }
+//    }
 //    @PostMapping("/withdraw")
 //    public ResponseEntity<?> withdraw(@RequestBody ReceiptDto meta){
 //        try {
@@ -96,4 +93,18 @@ public class AccountController {
     public List<Transactions> getTransactions(@RequestBody Users user){
         return accountService.getTransactions(user);
     }
+    @GetMapping("/search/{data}")
+    public List<Account> accountSearch(@PathVariable String data){
+        return accountService.searchAccount(data);
+    }
+
+    @PostMapping("/set_default")
+    public ResponseEntity<?> setDefault(@RequestBody SetDefaultDto data){
+        try {
+            return new ResponseEntity<>(accountService.setDefault(data), HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
 }

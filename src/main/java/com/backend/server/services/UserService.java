@@ -48,6 +48,8 @@ public class UserService {
     }
 
     public Users getUser(String mobile) {
-        return userRepo.findByMobile(mobile);
+        Users user = userRepo.findByMobile(mobile);
+        user.setPassword(null);
+        return user;
     }
 }

@@ -18,4 +18,10 @@ public interface AccountRepo extends JpaRepository<Account,Integer> {
 
     @Query("FROM Account a WHERE a.accountNumber LIKE %:data% OR a.user.mobile LIKE %:data%")
     List<Account> searchByAccount(@Param("data") String data);
+
+    @Query("from Account a where a.user=:user and a.type='SAVINGS'")
+    Account getSavings(@Param("user") Users user);
+
+    @Query("from Account a where a.user=:user and a.isDefault=true ")
+    List<Account> isHaveDefault(Users user);
 }

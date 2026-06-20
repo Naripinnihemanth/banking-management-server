@@ -106,5 +106,13 @@ public class AccountController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
         }
     }
+    @GetMapping("/get_default/{mobile}")
+    public ResponseEntity<?> getDefault(@PathVariable String mobile){
+        try{
+            return new ResponseEntity<>(accountService.getDefault(mobile),HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.NOT_FOUND);
+        }
+    }
 
 }

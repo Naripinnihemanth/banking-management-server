@@ -11,6 +11,7 @@ import com.backend.server.repositories.AccountRepo;
 import com.backend.server.repositories.TransactionRepo;
 import com.backend.server.repositories.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -168,4 +169,24 @@ public class AccountService {
         }
 
     }
+
+    public Object getDefault(String mobile) {
+        try{
+            Users user = userRepo.findByMobile(mobile);
+            List<Account> accountList = getUserAccounts(user);
+            if (!accountList.isEmpty()){
+                for (Account account:accountList){
+                    if (account.isDefault()){
+                        return account;
+                    }
+                }
+                return accountList.getFirst();
+            }else {
+                throw new RuntimeException("user didn't have any account");
+            }
+        } catch (Exception e) {
+            throw new UsernameNotFoundException("user didn't have any account");
+        }
+    }
 }
+

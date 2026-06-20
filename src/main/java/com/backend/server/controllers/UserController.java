@@ -54,5 +54,12 @@ public class UserController {
         return userService.getAllUsers();
     }
 
-
+    @GetMapping("/search_user/{mobile}")
+    public  ResponseEntity<?> searchUsers(@PathVariable String mobile){
+        try {
+            return new ResponseEntity<>(userService.searchUsers(mobile),HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.NOT_FOUND);
+        }
+    }
 }

@@ -1,12 +1,13 @@
 package com.backend.server.services;
 
 import com.backend.server.models.Users;
+import com.backend.server.repositories.AccountRepo;
 import com.backend.server.repositories.UserRepo;
-import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +25,9 @@ public class UserService {
     private JwtService jwtService;
 
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
+
+    @Autowired
+    private AccountRepo accountRepo;
 
     public Users register(Users users){
         String email = users.getEmail();
@@ -51,5 +55,19 @@ public class UserService {
         Users user = userRepo.findByMobile(mobile);
         user.setPassword(null);
         return user;
+    }
+    public List<Users> searchUsers(String mobile) {
+        List<Users> users = userRepo.search(mobile);
+        for (Users user:users){
+            user.setPassword(null);
+//            if (validateUser(user)){
+//                users.remove(user);
+//            }
+        }
+        return users;
+    }
+
+    private boolean validateUser(Users user) {
+        return accountRepo.isHaveDefault(user).isEmpty();
     }
 }
